@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api, errorText, ForumError, type Sticker } from './api'
+import { api, errorText, ForumError, webPath, type Sticker } from './api'
 import BossFace from './BossFace.vue'
 import backdrop from '../../设计素材/连连看背景-卡通草地.png'
 
@@ -169,8 +169,8 @@ onBeforeUnmount(() => {
 <template>
   <main class="gate" :style="{ backgroundImage: `url(${backdrop})` }" :data-status="status">
     <div class="gate-decoration" aria-hidden="true">
-      <img class="garden-flower" src="/stickers/sunflower.svg" alt="">
-      <img class="garden-butterfly" src="/stickers/butterfly.svg" alt="">
+      <img class="garden-flower" :src="webPath('stickers/sunflower.svg')" alt="">
+      <img class="garden-butterfly" :src="webPath('stickers/butterfly.svg')" alt="">
       <span class="garden-spark">✦</span>
     </div>
     <header class="gate-heading">
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
         :style="{ left: `${item.x}px`, top: `${item.y}px`, width: `${item.size}px`,
           '--tilt': `${item.angle}deg` }" @click="choose(item.token)">
         <BossFace v-if="item.icon === 'boss'" />
-        <img v-else :src="`/stickers/${item.icon}.svg`" alt="" draggable="false">
+        <img v-else :src="webPath(`stickers/${item.icon}.svg`)" alt="" draggable="false">
       </button>
     </div>
     <footer class="gate-controls">

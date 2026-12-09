@@ -14,6 +14,8 @@ docker compose up -d --build --wait
 
 部署到自己的公网服务器时，可以保留默认的回环监听，让服务器上的 HTTPS 反向代理转发到 `127.0.0.1:8088`。在项目目录的 `.env` 里设置 `FORUM_SECURE_COOKIES=true`，并让代理允许至少 73 MiB 的请求体。如果需要直接从当前机器以外访问容器端口，可以设置 `FORUM_BIND=0.0.0.0`。端口可用 `FORUM_PORT` 配置。
 
+部署在已有站点的子路径时，设置 `FORUM_BASE_PATH=/yaweiyayu/` 并重新构建应用。以 Nginx 为例，使用 `location /yaweiyayu/` 和末尾带斜杠的 `proxy_pass http://127.0.0.1:8088/;`，将子路径剥离后转发，并用 `proxy_cookie_path / /yaweiyayu/;` 将会话 Cookie 限定在论坛路径。
+
 连连看是趣味门槛，能猜中配对的访客也能进入。服务器签发七天有效的浏览器会话，帖子和媒体接口都检查该会话。应用进程重启后，正在玩的题目需要重新摆放。
 
 ## 发帖与附件

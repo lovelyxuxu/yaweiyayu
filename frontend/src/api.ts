@@ -39,10 +39,14 @@ export class ForumError extends Error {
   }
 }
 
+export function webPath(path: string) {
+  return import.meta.env.BASE_URL + path
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (init.method === 'POST') headers.set('X-Forum-Request', '1')
-  const response = await fetch('/api' + path, { ...init, headers })
+  const response = await fetch(webPath('api' + path), { ...init, headers })
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     if (response.status === 401) window.dispatchEvent(new Event('forum-access-expired'))

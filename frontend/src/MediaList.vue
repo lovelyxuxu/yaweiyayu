@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { Attachment } from './api'
+import { webPath, type Attachment } from './api'
 
 defineProps<{ items: Attachment[] }>()
 const lightbox = ref<HTMLDialogElement>()
 const selected = ref<Attachment>()
-const source = (asset: Attachment) => `/api/media/${asset.id}`
+const source = (asset: Attachment) => webPath(`api/media/${asset.id}`)
 
 function enlarge(asset: Attachment) {
   selected.value = asset
