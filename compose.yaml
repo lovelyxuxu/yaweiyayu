@@ -1,0 +1,43 @@
+name: yaweiyayu
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: forum
+      POSTGRES_USER: forum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-forum-local-db}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forum -d forum"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: forum
+      POSTGRES_USER: forum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-forum-local-db}
+      FORUM_SECURE_COOKIES: ${FORUM_SECURE_COOKIES:-false}
+    ports:
+      - "${FORUM_BIND:-127.0.0.1}:${FORUM_PORT:-8088}:8000"
+    volumes:
+      - forum-files:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  forum-files:
